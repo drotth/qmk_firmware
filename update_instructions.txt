@@ -1,0 +1,68 @@
+I have forked the main qmk repo to my personal github profile: drotth/qmk_firmware. Then I have set my `origin` to my personal fork, `upstream` to the main qmk repo (qmk/qmk_firmware) and added another origin named `keychron` (Keychron/qmk_firmware).
+Like so:
+keychron	https://github.com/Keychron/qmk_firmware (fetch)
+keychron	https://github.com/Keychron/qmk_firmware (push)
+origin	https://github.com/drotth/qmk_firmware (fetch)
+origin	https://github.com/drotth/qmk_firmware (push)
+upstream	https://github.com/qmk/qmk_firmware (fetch)
+upstream	https://github.com/qmk/qmk_firmware (push)
+
+The GMMK Pro keyboard keymap is based on the QMK repo, and the Keychron K10 HE keymap on the Keychron fork. Stupid, I know.
+
+
+This is what AI says about updating the branches with upstream changes from the two repos:
+
+
+
+To update both branches with the latest upstream changes, fetch from each remote without recursing submodules, rebase each local branch onto its respective upstream source, sync submodules, and force-push the updated branches to your GitHub fork.
+
+1. Update your GMMK Pro branch (from official QMK master)
+
+bash
+# Fetch the latest official QMK master branch
+git fetch upstream master --no-recurse-submodules
+
+# Switch to your GMMK Pro branch and rebase
+git checkout gmmk-pro
+git rebase upstream/master
+
+# Sync submodules for official QMK
+git submodule sync --recursive
+git submodule update --init --recursive
+
+# Force-push the rebased history to your GitHub fork
+git push --force-with-lease origin gmmk-pro
+Använd koden med försiktighet.
+
+2. Update your K10 HE branch (from Keychron's 2025q3)
+
+bash
+# Fetch the latest Keychron 2025q3 branch
+git fetch keychron 2025q3 --no-recurse-submodules
+
+# Switch to your K10 HE branch and rebase
+git checkout k10-he
+git rebase keychron/2025q3
+
+# Sync submodules for Keychron's fork
+git submodule sync --recursive
+git submodule update --init --recursive
+
+# Force-push the rebased history to your GitHub fork
+git push --force-with-lease origin k10-he
+Använd koden med försiktighet.
+
+A few quick tips
+
+• Why --no-recurse-submodules? Just like before, passing --no-recurse-submodules on git fetch prevents Git from trying to fetch unrelated submodule commits from other branches and throwing errors.
+• Why --force-with-lease? Rebasing rewrites commit history on your local branch. --force-with-lease safely updates your remote GitHub branch without accidentally overwriting any commits pushed from another machine.
+• Resolving conflicts: Because your custom keymaps live in their own isolated folders (keyboards/<board>/keymaps/<your_name>/), rebases rarely conflict unless you edited core keyboard files. If a conflict ever occurs, fix the file, run git add <file>, and run git rebase --continue.
+
+
+How to update master (optional)
+
+If you do want to keep it synced alongside your other branches, you can either click "Sync fork" on GitHub or run:
+bash
+git checkout master
+git pull upstream master --no-recurse-submodules
+git push origin master
